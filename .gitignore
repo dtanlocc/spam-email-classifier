@@ -1,0 +1,11 @@
+# Dữ liệu & Môi trường
+Data/
+.venv/
+.env
+
+# File rác Python & Jupyter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+models/*.joblib
