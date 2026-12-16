@@ -6,14 +6,16 @@
 
 ---
 ## 1. Khởi tạo và Setup Project
-- [ ] Tạo repo
-- [ ] Cài môi trường
-- [ ] Viết `docs/DEFINE.md`
+- [x] Tạo repo
+- [x] Cài môi trường
+- [x] Viết `docs/DEFINE.md`
 - [ ] Viết `docs/DESIGN.md`
-- [ ] Tạo `AI_USAGE.md`
+- [x] Tạo `AI_USAGE.md`
+- [x] Tạo base folder structure 
+- [ ] **[WIP - Dừng tại đây]:** Chỉ mới setup envirotment
 
 ## 2. Dữ liệu, Data Preprocessing
-- [ ] Chọn dataset
+- [x] Chọn dataset
 - [ ] Chạy EDA trên `notebooks/EDA.ipnyb`
 - [ ] Load Dataset
 
