@@ -1,0 +1,6 @@
+# configs\config.yaml
+
+mlflow:
+  tracking_uri: "file:./mlruns"
+  experiment_name: "spam-email-classifier"
+  allow_file_store: true

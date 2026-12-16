@@ -9,3 +9,7 @@ __pycache__/
 .pytest_cache/
 .ipynb_checkpoints/
 models/*.joblib
+
+mlruns/
+mlruns.db
+mlflow.db
