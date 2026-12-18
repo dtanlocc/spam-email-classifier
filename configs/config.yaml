@@ -15,11 +15,12 @@ paths:
 data:
   core_files:
     - "Assassin.csv"
-    - "CEAS-08.csv"
+    - "Ling.csv"
     - "TREC-05.csv"
     - "TREC-06.csv"
     - "TREC-07.csv"
-  modern_mbox_prefix: "phishing-20"
+    - "Enron.csv"
+  test_ood_file: "CEAS-08.csv"
   test_size: 0.2
 
 features:
