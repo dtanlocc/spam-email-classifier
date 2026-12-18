@@ -1,6 +1,30 @@
 # DESGIN.md
 
 ## 1. System architecture
+
+```text
+[7 Bộ Dữ Liệu CSV Gốc]
+  ├──► 6 Bộ Nền Tảng (Assassin, Enron, Ling, TREC-05/06/07)
+  │      └──► Lọc lỗi NaN, xóa trùng nội bộ & xóa giao với CEAS-08
+  │             └──► Chia Stratified 70 / 10 / 20:
+  │                    ├──► Train_ID (70%): Huấn luyện & Fit bộ biến đổi đặc trưng
+  │                    ├──► Val_ID   (10%): Thử tổ hợp Feature, Tuning & Chốt ngưỡng
+  │                    └──► Test_ID  (20%): Đánh giá chuẩn cùng phân phối (Khóa cứng)
+  │
+  └──► 1 Bộ Kiểm Thử Chéo (CEAS-08) ──► Lọc trùng nội bộ ──► Test_OOD (Khóa cứng)
+         │
+         ▼
+[SpamFeatureTransformer] (Fit duy nhất trên Train_ID -> Transform sang Val, Test_ID, Test_OOD)
+  ├──► Luồng 1 (12 đặc trưng số học): Thống kê hình thức thô + 3 đặc trưng từ các Paper nghiên cứu
+  └──► Luồng 2 (8,000 đặc trưng văn bản): Word Freq (1,500) + Subject TF-IDF (1,500) + Body TF-IDF (5,000)
+         │
+         ▼
+[Giai đoạn 1: Baseline Chuẩn] ──► [Giai đoạn 2: Nâng cấp (Additional Considerations)]
+  - Mô hình cơ sở (NB, LR, SVM)     1. Feature Engineering (Thử nghiệm 3 tổ hợp feature)
+  - Chấm điểm trên Test_ID & CEAS-08 2. Hyperparameter Tuning (RandomizedSearchCV trên Val_ID)
+                                     3. Ensemble Methods (Random Forest, LightGBM, Soft Voting & Stacking)
+```
+
 ## 2. Modules
 
 |Module | File	Main Role	Input | Output |
@@ -47,3 +71,4 @@ spam-email-classifier/
 ## 8. Design Changelog
 - [Init] setup
 - [update 1]: Added hybrid tracking using local MLflow ( `mlruns/` ) for experiment tuning and static
+- [update 2]: Final choose dataset, use `CEAS-08` test final
