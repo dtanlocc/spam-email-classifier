@@ -13,6 +13,7 @@
 - [x] Tạo `AI_USAGE.md`
 - [x] Tạo base folder structure 
 - [x] Tích hợp Mlflow để tracking
-- [x] find dataset https://figshare.com/articles/dataset/Seven_Phishing_Email_Datasets/25432108
+- [x] dataset, split train, test_ID, val, test_OOD
+- [x] xử lí missing values delete null labels, body and subject fill `unknown`
 
 - [ ] **[WIP - Update ToDo]:**
