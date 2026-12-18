@@ -1,6 +1,6 @@
 # Dữ liệu & Môi trường
 Data/
-Data/precessed
+Data/processed
 Data/Raw
 .venv/
 .env
