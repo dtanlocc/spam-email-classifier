@@ -6,29 +6,46 @@ project:
 
 paths:
   raw_csv_dir: "data/raw/csv_2005_2008"
-  raw_mbox_dir: "data/raw/nazario_mbox"
   processed_dir: "data/processed"
-  models_dir: "models"
-  experiments_log: "experiments/results_log.csv"
-  mlflow_uri: "file:./mlruns"
+  model_dir: "models"
+  experiments_dir: "experiments"
+  results_csv: "experiments/results_log.csv"
 
 data:
-  core_files:
+  train_sources:
     - "Assassin.csv"
-    - "Ling.csv"
     - "TREC-05.csv"
     - "TREC-06.csv"
     - "TREC-07.csv"
-    - "Enron.csv"
-  test_ood_file: "CEAS-08.csv"
-  test_size: 0.2
+  ood_source: "CEAS-08.csv"
+  test_size: 0.20
 
 features:
-  subject_max_features: 1500
-  body_max_features: 5000
-  domain_max_features: 500
-  ngram_range: [1, 2]
-  sensitive_chars: ["!", "$", "?", "%", "@"]
+  bow_max: 1500
+  subj_max: 1500
+  body_max: 4000
+  char_max: 2000
+  k_best_text: 5000
+  common_stopwords:
+    - "unknown"
+    - "http"
+    - "www"
+    - "com"
+    - "urltoken"
+    - "numtoken"
+    - "subject"
+    - "message"
+    - "mail"
+    - "email"
+    - "sent"
+    - "original"
+    - "pm"
+    - "am"
+
+model:
+  regularization_c: 0.2
+  threshold: 0.50
+
 
 mlflow:
   tracking_uri: "file:./mlruns"
