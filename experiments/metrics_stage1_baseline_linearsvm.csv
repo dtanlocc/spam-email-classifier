@@ -1,0 +1,3 @@
+Experiment,Split,Accuracy,F1_Score,Precision,Recall,PR_AUC,ROC_AUC,Log_Loss,FPR (%),TP,FP,FN,TN,Infer_Time (s)
+Stage1_Baseline_LinearSVM,Test-ID (Cùng miền),0.9756,0.9724,0.9703,0.9746,0.9956,0.9967,0.0684,2.3668,11286,346,294,14273,14.395
+Stage1_Baseline_LinearSVM,Test-OOD (CEAS-08),0.8183,0.8245,0.8933,0.7655,0.9021,0.8441,1.0272,11.5111,16684,1992,5111,15313,21.484
