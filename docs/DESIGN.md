@@ -3,62 +3,49 @@
 ## 1. System architecture
 
 ```text
-[7 Bộ Dữ Liệu CSV Gốc]
-  ├──► 6 Bộ Nền Tảng (Assassin, Enron, Ling, TREC-05/06/07)
-  │      └──► Lọc lỗi NaN, xóa trùng nội bộ & xóa giao với CEAS-08
-  │             └──► Chia Stratified 70 / 10 / 20:
-  │                    ├──► Train_ID (70%): Huấn luyện & Fit bộ biến đổi đặc trưng
-  │                    ├──► Val_ID   (10%): Thử tổ hợp Feature, Tuning & Chốt ngưỡng
+[5 Bộ Dữ Liệu CSV Gốc (2005–2008)]
+  ├──► 4 Bộ Nền Tảng (Assassin, TREC-05, TREC-06, TREC-07)
+  │      └──► Xóa dòng mất label, điền "unknown", khử trùng nội bộ & trùng chéo với CEAS-08
+  │             └──► Chia Stratified 80 / 20 (theo source + label):
+  │                    ├──► Train_ID (80%): EDA, Fit Pipeline, 3-Fold CV & Tìm ngưỡng OOF
   │                    └──► Test_ID  (20%): Đánh giá chuẩn cùng phân phối (Khóa cứng)
   │
-  └──► 1 Bộ Kiểm Thử Chéo (CEAS-08) ──► Lọc trùng nội bộ ──► Test_OOD (Khóa cứng)
+  └──► 1 Bộ Ngoài Miền (CEAS-08) ──► Làm sạch & khử trùng ──► Test_OOD (Khóa cứng)
          │
          ▼
-[SpamFeatureTransformer] (Fit duy nhất trên Train_ID -> Transform sang Val, Test_ID, Test_OOD)
-  ├──► Luồng 1 (12 đặc trưng số học): Thống kê hình thức thô + 3 đặc trưng từ các Paper nghiên cứu
-  └──► Luồng 2 (8,000 đặc trưng văn bản): Word Freq (1,500) + Subject TF-IDF (1,500) + Body TF-IDF (5,000)
-         │
-         ▼
-[Giai đoạn 1: Baseline Chuẩn] ──► [Giai đoạn 2: Nâng cấp (Additional Considerations)]
-  - Mô hình cơ sở (NB, LR, SVM)     1. Feature Engineering (Thử nghiệm 3 tổ hợp feature)
-  - Chấm điểm trên Test_ID & CEAS-08 2. Hyperparameter Tuning (RandomizedSearchCV trên Val_ID)
-                                     3. Ensemble Methods (Random Forest, LightGBM, Soft Voting & Stacking)
+[Stage 1: Baseline (8,007 features)]         [Stage 2: Improved Pipeline (5,010 features)]
+  ├──► 7 đặc trưng số học cơ bản               ├──► Fightin' Words (Monroe et al., 2008, α₀=500):
+  ├──► 8,000 đặc trưng văn bản (BoW+TFIDF)     │      • Tự động trích xuất Top 25 từ khóa Spam
+  └──► Linear SVM (C=1.0, Threshold=0.50)      │      • Tự động lọc từ trung tính (|ζ| < 1.96)
+                                               ├──► 10 đặc trưng số học độc lập (thêm mật độ URL, TTR)
+                                               ├──► 5,000 đặc trưng văn bản (Word + Char_wb + Chi2)
+                                               └──► Validation Curves -> LR, SVM, RF, AdaBoost & Stacking
 ```
 
 ## 2. Modules
 
-|Module | File	Main Role	Input | Output |
-| --- | --- | --- |
-| configs/config.yaml |	Stores file paths, random_state=42, and model settings. |	YAML config file |
-| notebooks/01_eda.ipynb| Data mining & EDA: checks class balance, word/char patterns, vocabulary shift, and plots charts |	Raw CSVs → Insights & EDA plots |
-|src/data_loader.py |	Cleans nulls/duplicates, extracts (subject, body, sender, recipient, label), and splits 80/20 |	Raw CSVs → Train/Test DataFrames |
-| src/features.py | Transform data: cleans HTML/stopwords, normalizes <URL>/<NUM>, and extracts TF-IDF + char/text stats (fit on Train only) |	Text DataFrames → Sparse Matrix (csr) |
-| src/models.py | Trains & tunes Baselines (NB, LR), SVM, Random Forest, LightGBM, and Voting Ensemble| (X_train, y_train) → best_model |
-| src/evaluate.py | Computes Accuracy, Precision, Recall, F1, PR-AUC; runs Dataset Shift test, Error Analysis, and plots Confusion Matrix / PR curves |	Models + Test data → results_log.csv & Figures| 
-| src/predict.py | CLI tool to classify new, unseen emails |	Raw email text → Label & Spam score |
-	
 ## 3. Folder structure
-```
+```text
 spam-email-classifier/
-├── configs/config.yaml          # parameters & paths
-├── docs/{DEFINE.md, DESIGN.md}  # docs
-├── Data/{raw/, processed/}      # Raw datasets & split train/test sets (gitignored)
-├── notebooks/                   # EDA & sandbox experiments
-├── src/                         # source code (data_loader, features, models, evaluate, predict)
-├── tests/                       # Automated pytest unit & leakage tests
-├── models/                      # 
-├── mlruns/                      # Local MLflow tracking logs & artifacts
-├── experiments/results_log.csv  # Experiment metrics tracking log
-├── AI_USAGE.md                  # Transparency log for AI assistance
-├── TODO.md                      # Task roadmap
-└── README.md                    # Setup guide & summary report
+├── configs/config.yaml                         # Cấu hình đường dẫn & tham số
+├── docs/{DEFINE.md, DESIGN.md}                 # Tài liệu định nghĩa & thiết kế
+├── data/{raw/, processed/}                     # Dữ liệu CSV gốc & file sạch .parquet
+├── notebooks/final_EDA_and_Experiments.ipynb   # Notebook chính chạy toàn bộ quy trình
+├── models/spam_models_bundle.joblib            # Gói 6 mô hình đã huấn luyện + hàm predict_email
+├── experiments/
+│   ├── final_comparison_summary.csv            # Bảng tổng kết toàn bộ chỉ số Stage 1 & Stage 2
+│   └── figures/                                # Toàn bộ biểu đồ EDA, Validation & Dashboard (300 DPI)
+├── report/                                     #  báo cáo PDF
+├── AI_USAGE.md                                 # Nhật ký minh bạch sử dụng AI
+├── TODO.md                                     # Lộ trình công việc
+└── README.md                                   # Báo cáo tổng kết & hướng dẫn chạy
 ```
 ## 4. Data flow
 - EDA
 - clean & split
 - feature engineering, transform data
 - training & tuning
-- Track, Evaluate & Deploy
+- Track, Evaluate & Predict
 ## 5. Interfaces/ APIs
 ## 6. Milestones
 - Setup
@@ -70,5 +57,7 @@ spam-email-classifier/
 
 ## 8. Design Changelog
 - [Init] setup
-- [update 1]: Added hybrid tracking using local MLflow ( `mlruns/` ) for experiment tuning and static
-- [update 2]: Final choose dataset, use `CEAS-08` test final
+- [update 1]: Added hybrid tracking using local MLflow ( `mlruns/` ) for experiment tuning and static (bỏ)
+- [update 2]: Final choose dataset, use `CEAS-08` test OOD
+- [Update 3]: Chuyển sang chia `80% Train_ID / 20% Test_ID` kết hợp `3-Fold Stratified CV` khép kín trong `Pipeline` để chống rò rỉ dữ liệu; loại bỏ `non_ascii_ratio` để đảm bảo công bằng ngôn ngữ.
+- [Update 4]: Nâng cấp Stage 2 bằng *Bayesian Shrinkage Fightin' Words* (Monroe et al., 2008), vẽ `Validation Curves` tối ưu tham số, so sánh 4 mô hình lẻ và đóng gói hàm `predict_email`.
